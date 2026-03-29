@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALC PRO - Futuristic Toolkit</title>
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #080a0f;
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --btn-grad: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(0,0,0,0.2));
+            --active-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-deep);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -10%; left: -10%;
+            width: 40%; height: 40%;
+            background: radial-gradient(circle, rgba(188, 19, 254, 0.15) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        /* --- Header --- */
+        header {
+            padding: 30px 20px;
+            text-align: center;
+            background: rgba(8, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 100;
+        }
+
+        h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 5px;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+        }
+
+        .tagline {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 8px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* --- Tabs --- */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            color: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+
+        /* --- Content Area --- */
+        main {
+            flex: 1;
+            padding: 10px 20px 100px;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section {
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .section.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Premium Calculator UI --- */
+        .calc-container {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .display {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: right;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        #calc-history {
+            font-size: 0.9rem;
+            color: var(--neon-purple);
+            height: 20px;
+            margin-bottom: 5px;
+            font-family: 'Syncopate', sans-serif;
+            opacity: 0.8;
+        }
+
+        #calc-main-val {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: white;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .btn {
+            aspect-ratio: 1/1;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--btn-grad);
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3), 0 8px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ripple Effect */
+        .btn::after {
+            content: '';
+            position: absolute;
+            width: 100%; height: 100%;
+            background: rgba(255,255,255,0.1);
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-op { color: var(--neon-blue); font-weight: 700; }
+        .btn-eq { background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); color: white; border: none; grid-column: span 2; aspect-ratio: auto; }
+        .btn-clear { color: #ff3e3e; }
+
+        /* --- Smart Forms --- */
+        .card {
+            background: var(--glass);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 20px;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input, select {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--neon-blue); }
+
+        .result-panel {
+            background: rgba(0, 243, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* --- Calendar Premium --- */
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .cal-day-label { font-size: 0.6rem; text-align: center; color: var(--neon-blue); font-weight: bold; }
+
+        .cal-date {
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .cal-date:hover { background: rgba(255,255,255,0.05); border-color: var(--glass-border); }
+        .cal-date.active-day { background: var(--neon-blue); color: black; font-weight: bold; box-shadow: 0 0 15px var(--neon-blue); }
+        .cal-date.event-day::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            width: 4px; height: 4px;
+            background: var(--neon-purple);
+            border-radius: 50%;
+        }
+
+        .reminder-card {
+            background: linear-gradient(90deg, rgba(188, 19, 254, 0.1), transparent);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--neon-purple);
+        }
+
+        /* --- Sound Toggle --- */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 45px; height: 45px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CALC PRO</h1>
+        <p class="tagline">Ek app, saare calculation + planning ka solution</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="changeTab('calc', this)">Calculator</button>
+        <button class="tab-btn" onclick="changeTab('smart', this)">Smart</button>
+        <button class="tab-btn" onclick="changeTab('plan', this)">Planner</button>
+    </div>
+
+    <main>
+        <!-- Standard Calculator -->
+        <div id="tab-calc" class="section active">
+            <div class="calc-container">
+                <div class="display">
+                    <div id="calc-history"></div>
+                    <div id="calc-main-val">0</div>
+                </div>
+                <div class="grid">
+                    <button class="btn btn-clear" onclick="press('C')">C</button>
+                    <button class="btn btn-op" onclick="press('/')">÷</button>
+                    <button class="btn btn-op" onclick="press('*')">×</button>
+                    <button class="btn btn-op" onclick="press('back')">⌫</button>
+                    
+                    <button class="btn" onclick="press('7')">7</button>
+                    <button class="btn" onclick="press('8')">8</button>
+                    <button class="btn" onclick="press('9')">9</button>
+                    <button class="btn btn-op" onclick="press('-')">−</button>
+                    
+                    <button class="btn" onclick="press('4')">4</button>
+                    <button class="btn" onclick="press('5')">5</button>
+                    <button class="btn" onclick="press('6')">6</button>
+                    <button class="btn btn-op" onclick="press('+')">+</button>
+                    
+                    <button class="btn" onclick="press('1')">1</button>
+                    <button class="btn" onclick="press('2')">2</button>
+                    <button class="btn" onclick="press('3')">3</button>
+                    <button class="btn" onclick="press('.')">.</button>
+                    
+                    <button class="btn" onclick="press('0')">0</button>
+                    <button class="btn" onclick="press('00')">00</button>
+                    <button class="btn btn-eq" onclick="press('=')">=</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Calculators -->
+        <div id="tab-smart" class="section">
+            <div class="card">
+                <span class="label">GST Calculator (India)</span>
+                <input type="number" id="gst-amt" placeholder="Amount (₹)" oninput="runGST()">
+                <select id="gst-perc" onchange="runGST()">
+                    <option value="5">5% (Essentials)</option>
+                    <option value="12">12% (Standard)</option>
+                    <option value="18" selected>18% (Services)</option>
+                    <option value="28">28% (Luxury)</option>
+                </select>
+                <div class="result-panel" id="gst-res">Total: ₹0</div>
+            </div>
+
+            <div class="card">
+                <span class="label">Age Tracker</span>
+                <input type="date" id="age-date" onchange="runAge()">
+                <div class="result-panel" id="age-res">Select DOB</div>
+            </div>
+
+            <div class="card">
+                <span class="label">EMI Loan Calculator</span>
+                <input type="number" id="emi-p" placeholder="Principal (₹)" oninput="runEMI()">
+                <input type="number" id="emi-r" placeholder="Rate (%)" oninput="runEMI()">
+                <input type="number" id="emi-t" placeholder="Time (Years)" oninput="runEMI()">
+                <div class="result-panel" id="emi-res">Monthly: ₹0</div>
+            </div>
+        </div>
+
+        <!-- Planner Section -->
+        <div id="tab-plan" class="section">
+            <div class="card">
+                <div class="cal-header">
+                    <button onclick="moveMonth(-1)" style="background:none; border:none; color:var(--neon-blue); font-size:1.2rem; cursor:pointer;">◀</button>
+                    <div id="cal-month" style="font-family:'Syncopate'; font-size:0.9rem;">MONTH 2024</div>
+                    <button onclick="moveMonth(1)" style="background:none; border:none; color:var(--neon-blue); font-size:1.2rem; cursor:pointer;">▶</button>
+                </div>
+                <div class="cal-grid" id="cal-grid"></div>
+            </div>
+
+            <div class="card" style="border-top: 2px solid var(--neon-purple);">
+                <span class="label">New Reminder</span>
+                <input type="text" id="rem-text" placeholder="Task description...">
+                <button class="btn btn-eq" style="width:100%; height:50px; border-radius:12px;" onclick="saveReminder()">Add Task</button>
+            </div>
+            <div id="rem-list"></div>
+        </div>
+    </main>
+
+    <div class="sound-toggle" onclick="toggleSound()">
+        <span id="sound-icon">🔊</span>
+    </div>
+
+    <script>
+        // --- Audio Engine (Premium Procedural Sound) ---
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function playClickSound(type = 'soft') {
+            if (!soundEnabled) return;
+            if (!audioCtx) audioCtx = new AudioCtx();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (type === 'soft') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } else {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').innerText = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // --- Core Calculator ---
+        let expression = "0";
+        let lastOp = "";
+
+        function press(key) {
+            playClickSound(key === '=' ? 'heavy' : 'soft');
+            const display = document.getElementById('calc-main-val');
+            const history = document.getElementById('calc-history');
+
+            if (key === 'C') {
+                expression = "0";
+                history.innerText = "";
+            } else if (key === 'back') {
+                expression = expression.length > 1 ? expression.slice(0, -1) : "0";
+            } else if (key === '=') {
+                try {
+                    history.innerText = expression + " =";
+                    expression = eval(expression).toString();
+                } catch {
+                    expression = "Error";
+                    setTimeout(() => expression = "0", 1000);
+                }
+            } else {
+                if (expression === "0" && key !== '.') expression = key;
+                else expression += key;
+            }
+            display.innerText = expression;
+        }
+
+        // --- Tab Logic ---
+        function changeTab(tab, el) {
+            playClickSound('heavy');
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            el.classList.add('active');
+            if (tab === 'plan') renderCal();
+        }
+
+        // --- Smart Calcs ---
+        function runGST() {
+            const val = parseFloat(document.getElementById('gst-amt').value) || 0;
+            const p = parseInt(document.getElementById('gst-perc').value);
+            const total = val + (val * p / 100);
+            document.getElementById('gst-res').innerText = `Total: ₹${total.toLocaleString('en-IN')}`;
+        }
+
+        function runAge() {
+            const dob = new Date(document.getElementById('age-date').value);
+            const now = new Date();
+            if (isNaN(dob)) return;
+            let diff = now.getFullYear() - dob.getFullYear();
+            if (now.getMonth() < dob.getMonth()) diff--;
+            document.getElementById('age-res').innerText = `Umar: ${diff} Saal`;
+        }
+
+        function runEMI() {
+            const p = parseFloat(document.getElementById('emi-p').value) || 0;
+            const r = (parseFloat(document.getElementById('emi-r').value) / 12) / 100 || 0;
+            const t = parseFloat(document.getElementById('emi-t').value) * 12 || 0;
+            if (p && r && t) {
+                const emi = (p * r * Math.pow(1 + r, t)) / (Math.pow(1 + r, t) - 1);
+                document.getElementById('emi-res').innerText = `Monthly: ₹${Math.round(emi).toLocaleString('en-IN')}`;
+            }
+        }
+
+        // --- Planner ---
+        let curM = new Date().getMonth();
+        let curY = new Date().getFullYear();
+        let reminders = JSON.parse(localStorage.getItem('cp_rem')) || [];
+
+        function renderCal() {
+            const grid = document.getElementById('cal-grid');
+            grid.innerHTML = '';
+            const labels = ['S','M','T','W','T','F','S'];
+            labels.forEach(l => grid.innerHTML += `<div class="cal-day-label">${l}</div>`);
+
+            const first = new Date(curY, curM, 1).getDay();
+            const days = new Date(curY, curM + 1, 0).getDate();
+            const today = new Date();
+
+            document.getElementById('cal-month').innerText = `${new Date(curY, curM).toLocaleString('default', {month:'long'})} ${curY}`;
+
+            for (let i = 0; i < first; i++) grid.innerHTML += '<div></div>';
+            for (let i = 1; i <= days; i++) {
+                const isToday = i === today.getDate() && curM === today.getMonth() && curY === today.getFullYear();
+                grid.innerHTML += `<div class="cal-date ${isToday ? 'active-day' : ''}">${i}</div>`;
+            }
+            renderReminders();
+        }
+
+        function moveMonth(dir) {
+            playClickSound();
+            curM += dir;
+            if (curM < 0) { curM = 11; curY--; }
+            if (curM > 11) { curM = 0; curY++; }
+            renderCal();
+        }
+
+        function saveReminder() {
+            const txt = document.getElementById('rem-text').value;
+            if (!txt) return;
+            playClickSound('heavy');
+            reminders.push({ id: Date.now(), text: txt });
+            localStorage.setItem('cp_rem', JSON.stringify(reminders));
+            document.getElementById('rem-text').value = '';
+            renderReminders();
+        }
+
+        function deleteRem(id) {
+            playClickSound();
+            reminders = reminders.filter(r => r.id !== id);
+            localStorage.setItem('cp_rem', JSON.stringify(reminders));
+            renderReminders();
+        }
+
+        function renderReminders() {
+            const list = document.getElementById('rem-list');
+            list.innerHTML = '';
+            reminders.forEach(r => {
+                list.innerHTML += `
+                    <div class="reminder-card">
+                        <span>${r.text}</span>
+                        <button onclick="deleteRem(${r.id})" style="background:none; border:none; color:#ff3e3e; cursor:pointer;">✕</button>
+                    </div>
+                `;
+            });
+        }
+
+        window.onload = renderCal;
+    </script>
+</body>
+</html>
+
